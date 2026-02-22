@@ -39,8 +39,18 @@ export class FeedParser {
         link: item.link || '',
         description: item.contentSnippet || item.content || undefined,
         pubDate: item.pubDate || item.isoDate || undefined,
-        author: item.creator || item.author || undefined,
+        author: this.extractAuthor(item.creator || item.author),
       })),
     };
+  }
+
+  private extractAuthor(author: unknown): string | undefined {
+    if (typeof author === 'string') {
+      return author;
+    }
+    if (author && typeof author === 'object' && 'name' in author && typeof (author as { name: unknown }).name === 'string') {
+      return (author as { name: string }).name;
+    }
+    return undefined;
   }
 }
