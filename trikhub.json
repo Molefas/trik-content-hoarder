@@ -1,0 +1,12 @@
+{
+  "displayName": "Content Hoarder",
+  "shortDescription": "Hoard content, build voice profile, generate articles in your style",
+  "categories": ["content", "productivity", "writing"],
+  "keywords": ["articles", "rss", "feeds", "writing", "voice", "content-creation"],
+  "author": {
+    "name": "Molefas",
+    "github": "Molefas"
+  },
+  "repository": "https://github.com/Molefas/trik-content-hoarder",
+  "homepage": "https://github.com/Molefas/trik-content-hoarder"
+}
