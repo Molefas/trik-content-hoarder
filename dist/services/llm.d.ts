@@ -5,5 +5,8 @@ export interface LLMConfig {
 export interface LLMClient {
     complete(prompt: string, maxTokens?: number): Promise<string>;
 }
-export declare function detectProvider(config: Record<string, string>): LLMConfig | null;
+export interface ConfigContext {
+    get(key: string): string | undefined;
+}
+export declare function detectProvider(config: ConfigContext | Record<string, string> | undefined): LLMConfig | null;
 export declare function createLLMClient(config: LLMConfig): LLMClient;

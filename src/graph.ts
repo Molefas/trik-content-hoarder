@@ -1,6 +1,6 @@
 // src/graph.ts
 import { Repository } from './services/repository.js';
-import { detectProvider, createLLMClient, type LLMClient } from './services/llm.js';
+import { detectProvider, createLLMClient, type LLMClient, type ConfigContext } from './services/llm.js';
 import {
   addVoiceSample,
   addInspiration,
@@ -28,7 +28,7 @@ interface InvokeInput {
     get: (key: string) => Promise<string | null>;
     set: (key: string, value: string) => Promise<void>;
   };
-  config: Record<string, string>;
+  config?: ConfigContext | Record<string, string>;
 }
 
 async function invoke(ctx: InvokeInput): Promise<ActionResponse> {

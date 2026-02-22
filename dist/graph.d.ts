@@ -1,3 +1,4 @@
+import { type ConfigContext } from './services/llm.js';
 import type { ActionResponse } from './types.js';
 interface InvokeInput {
     action: string;
@@ -13,7 +14,7 @@ interface InvokeInput {
         get: (key: string) => Promise<string | null>;
         set: (key: string, value: string) => Promise<void>;
     };
-    config: Record<string, string>;
+    config?: ConfigContext | Record<string, string>;
 }
 declare function invoke(ctx: InvokeInput): Promise<ActionResponse>;
 declare const _default: {
