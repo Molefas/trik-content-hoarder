@@ -72,7 +72,6 @@ export async function publish(
       responseMode: 'template',
       agentData: {
         template: 'published',
-        title: article.title,
         sampleCount: samples.length,
       },
     };

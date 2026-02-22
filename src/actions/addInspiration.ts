@@ -105,7 +105,6 @@ async function handleFeed(
     agentData: {
       template: 'feed_added',
       type: 'feed',
-      title: feed.title,
       count: savedCount,
     },
   };
@@ -125,7 +124,6 @@ async function handleSingleArticle(
       agentData: {
         template: 'content_added',
         type: 'single',
-        title: existing.title,
         count: 1,
       },
     };
@@ -184,7 +182,7 @@ async function handleSingleArticle(
     agentData: {
       template: 'content_added',
       type: 'single',
-      title: content.title,
+      count: 1,
     },
   };
 }

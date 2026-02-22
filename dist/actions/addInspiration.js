@@ -87,7 +87,6 @@ async function handleFeed(url, repo, extractor, feedParser, tagger) {
         agentData: {
             template: 'feed_added',
             type: 'feed',
-            title: feed.title,
             count: savedCount,
         },
     };
@@ -101,7 +100,6 @@ async function handleSingleArticle(url, repo, extractor, tagger) {
             agentData: {
                 template: 'content_added',
                 type: 'single',
-                title: existing.title,
                 count: 1,
             },
         };
@@ -155,7 +153,7 @@ async function handleSingleArticle(url, repo, extractor, tagger) {
         agentData: {
             template: 'content_added',
             type: 'single',
-            title: content.title,
+            count: 1,
         },
     };
 }

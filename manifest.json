@@ -4,6 +4,9 @@
   "name": "Content Hoarder",
   "description": "Hoard content from URLs and feeds, maintain a voice profile from your writing samples, and generate articles in your style.",
   "version": "0.1.0",
+  "author": "Molefas",
+  "repository": "https://github.com/Molefas/trik-content-hoarder",
+  "license": "MIT",
 
   "actions": {
     "addVoiceSample": {
@@ -20,13 +23,12 @@
         "type": "object",
         "properties": {
           "template": { "type": "string", "enum": ["success", "fetch_error", "extraction_error"] },
-          "title": { "type": "string", "maxLength": 200 },
           "sampleCount": { "type": "integer" }
         },
         "required": ["template"]
       },
       "responseTemplates": {
-        "success": { "text": "Added voice sample: \"{{title}}\". You now have {{sampleCount}} voice samples." },
+        "success": { "text": "Voice sample added successfully. You now have {{sampleCount}} voice samples." },
         "fetch_error": { "text": "Could not fetch the URL. Please check if it's accessible." },
         "extraction_error": { "text": "Could not extract content from the page. The page may be behind a paywall or have unusual structure." }
       }
@@ -47,14 +49,13 @@
         "properties": {
           "template": { "type": "string", "enum": ["feed_added", "content_added", "fetch_error", "extraction_error"] },
           "type": { "type": "string", "enum": ["feed", "single"] },
-          "title": { "type": "string", "maxLength": 200 },
           "count": { "type": "integer" }
         },
         "required": ["template"]
       },
       "responseTemplates": {
-        "feed_added": { "text": "Added feed \"{{title}}\" with {{count}} articles." },
-        "content_added": { "text": "Added content: \"{{title}}\"." },
+        "feed_added": { "text": "Added feed with {{count}} articles." },
+        "content_added": { "text": "Content added successfully." },
         "fetch_error": { "text": "Could not fetch the URL. Please check if it's accessible." },
         "extraction_error": { "text": "Could not extract content from the page." }
       }
@@ -239,13 +240,12 @@
         "type": "object",
         "properties": {
           "template": { "type": "string", "enum": ["published", "not_found", "already_published", "error"] },
-          "title": { "type": "string", "maxLength": 200 },
           "sampleCount": { "type": "integer" }
         },
         "required": ["template"]
       },
       "responseTemplates": {
-        "published": { "text": "Published \"{{title}}\"! Added to voice samples (now {{sampleCount}} total). Voice profile updated." },
+        "published": { "text": "Article published! Added to voice samples (now {{sampleCount}} total). Voice profile updated." },
         "not_found": { "text": "Article not found." },
         "already_published": { "text": "This article is already published." },
         "error": { "text": "Error publishing article." }

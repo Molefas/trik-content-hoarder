@@ -55,7 +55,6 @@ export async function publish(input, repo, llm, session) {
             responseMode: 'template',
             agentData: {
                 template: 'published',
-                title: article.title,
                 sampleCount: samples.length,
             },
         };

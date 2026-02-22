@@ -15,7 +15,6 @@ export async function addVoiceSample(input, repo, llm) {
             responseMode: 'template',
             agentData: {
                 template: 'success',
-                title: existing.title,
                 sampleCount: samples.length,
             },
         };
@@ -62,7 +61,6 @@ export async function addVoiceSample(input, repo, llm) {
         responseMode: 'template',
         agentData: {
             template: 'success',
-            title: content.title,
             sampleCount: samples.length,
         },
     };
