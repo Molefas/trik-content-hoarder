@@ -16,8 +16,7 @@ interface InvokeInput {
     };
     config?: ConfigContext | Record<string, string>;
 }
-declare function invoke(ctx: InvokeInput): Promise<ActionResponse>;
 declare const _default: {
-    invoke: typeof invoke;
+    invoke: (ctx: InvokeInput) => Promise<ActionResponse>;
 };
 export default _default;
