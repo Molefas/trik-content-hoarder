@@ -126,6 +126,7 @@ async function handleSingleArticle(
         template: 'content_added',
         type: 'single',
         title: existing.title,
+        count: 1,
       },
     };
   }
