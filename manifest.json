@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "id": "content-hoarder",
+  "name": "Content Hoarder",
+  "description": "Hoard content from URLs and feeds, maintain a voice profile from your writing samples, and generate articles in your style.",
+  "version": "0.1.0",
+
+  "actions": {
+    "addVoiceSample": {
+      "description": "Add a URL to your own writing as a voice sample for style learning",
+      "responseMode": "template",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "format": "uri", "description": "URL to your published writing" }
+        },
+        "required": ["url"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["success", "fetch_error", "extraction_error"] },
+          "title": { "type": "string", "maxLength": 200 },
+          "sampleCount": { "type": "integer" }
+        },
+        "required": ["template"]
+      },
+      "responseTemplates": {
+        "success": { "text": "Added voice sample: \"{{title}}\". You now have {{sampleCount}} voice samples." },
+        "fetch_error": { "text": "Could not fetch the URL. Please check if it's accessible." },
+        "extraction_error": { "text": "Could not extract content from the page. The page may be behind a paywall or have unusual structure." }
+      }
+    },
+
+    "addInspiration": {
+      "description": "Add a URL to hoard content from. Automatically detects RSS/Atom feeds vs single articles.",
+      "responseMode": "template",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "format": "uri", "description": "URL to article or RSS/Atom feed" }
+        },
+        "required": ["url"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["feed_added", "content_added", "fetch_error", "extraction_error"] },
+          "type": { "type": "string", "enum": ["feed", "single"] },
+          "title": { "type": "string", "maxLength": 200 },
+          "count": { "type": "integer" }
+        },
+        "required": ["template"]
+      },
+      "responseTemplates": {
+        "feed_added": { "text": "Added feed \"{{title}}\" with {{count}} articles." },
+        "content_added": { "text": "Added content: \"{{title}}\"." },
+        "fetch_error": { "text": "Could not fetch the URL. Please check if it's accessible." },
+        "extraction_error": { "text": "Could not extract content from the page." }
+      }
+    },
+
+    "syncFeeds": {
+      "description": "Re-fetch all feed inspirations to check for new content",
+      "responseMode": "template",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["synced", "no_feeds", "error"] },
+          "feedCount": { "type": "integer" },
+          "newContentCount": { "type": "integer" }
+        },
+        "required": ["template"]
+      },
+      "responseTemplates": {
+        "synced": { "text": "Synced {{feedCount}} feeds. Found {{newContentCount}} new articles." },
+        "no_feeds": { "text": "No feeds to sync. Add some feed URLs first with addInspiration." },
+        "error": { "text": "Error syncing feeds. Some feeds may not have been updated." }
+      }
+    },
+
+    "search": {
+      "description": "Search hoarded content by query. Results are stored in session for use with create action.",
+      "responseMode": "template",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Search query" },
+          "tags": { "type": "array", "items": { "type": "string" }, "description": "Filter by tags" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }
+        },
+        "required": ["query"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["found", "empty"] },
+          "count": { "type": "integer" },
+          "contentIds": { "type": "array", "items": { "type": "string", "format": "uuid" } }
+        },
+        "required": ["template"]
+      },
+      "responseTemplates": {
+        "found": { "text": "Found {{count}} relevant content pieces. Ready to create an article from these." },
+        "empty": { "text": "No content found matching your query. Try different search terms or add more inspirations." }
+      }
+    },
+
+    "listContent": {
+      "description": "List stored content with optional tag filter",
+      "responseMode": "passthrough",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 },
+          "offset": { "type": "integer", "minimum": 0, "default": 0 }
+        }
+      },
+      "userContentSchema": {
+        "type": "object",
+        "properties": {
+          "contentType": { "type": "string", "enum": ["content-list"] },
+          "content": { "type": "string" },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "count": { "type": "integer" },
+              "total": { "type": "integer" }
+            }
+          }
+        },
+        "required": ["contentType", "content"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["empty", "error"] }
+        }
+      },
+      "responseTemplates": {
+        "empty": { "text": "No content stored yet. Add some inspirations first." },
+        "error": { "text": "Error listing content." }
+      }
+    },
+
+    "create": {
+      "description": "Generate an article from selected content using your voice profile",
+      "responseMode": "passthrough",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instructions": { "type": "string", "description": "What kind of article to write and any specific guidance" },
+          "contentIds": { "type": "array", "items": { "type": "string" }, "description": "Content IDs to use. If omitted, uses last search results." }
+        },
+        "required": ["instructions"]
+      },
+      "userContentSchema": {
+        "type": "object",
+        "properties": {
+          "contentType": { "type": "string", "enum": ["article"] },
+          "content": { "type": "string" },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "articleId": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          }
+        },
+        "required": ["contentType", "content"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["no_content", "no_voice", "error"] }
+        }
+      },
+      "responseTemplates": {
+        "no_content": { "text": "No content selected. Search for content first or provide contentIds." },
+        "no_voice": { "text": "No voice profile found. Add some voice samples first with addVoiceSample." },
+        "error": { "text": "Error generating article. Please try again." }
+      }
+    },
+
+    "revise": {
+      "description": "Edit the current draft article with feedback",
+      "responseMode": "passthrough",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feedback": { "type": "string", "description": "What changes to make (e.g., 'make it shorter', 'add more examples')" },
+          "articleId": { "type": "string", "description": "Article ID. If omitted, uses current article from session." }
+        },
+        "required": ["feedback"]
+      },
+      "userContentSchema": {
+        "type": "object",
+        "properties": {
+          "contentType": { "type": "string", "enum": ["article"] },
+          "content": { "type": "string" },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "articleId": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          }
+        },
+        "required": ["contentType", "content"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["no_article", "not_found", "error"] }
+        }
+      },
+      "responseTemplates": {
+        "no_article": { "text": "No article to revise. Create one first." },
+        "not_found": { "text": "Article not found." },
+        "error": { "text": "Error revising article. Please try again." }
+      }
+    },
+
+    "publish": {
+      "description": "Mark an article as published. This adds it to voice samples and regenerates the voice profile.",
+      "responseMode": "template",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "articleId": { "type": "string", "description": "Article ID. If omitted, uses current article from session." }
+        }
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["published", "not_found", "already_published", "error"] },
+          "title": { "type": "string", "maxLength": 200 },
+          "sampleCount": { "type": "integer" }
+        },
+        "required": ["template"]
+      },
+      "responseTemplates": {
+        "published": { "text": "Published \"{{title}}\"! Added to voice samples (now {{sampleCount}} total). Voice profile updated." },
+        "not_found": { "text": "Article not found." },
+        "already_published": { "text": "This article is already published." },
+        "error": { "text": "Error publishing article." }
+      }
+    },
+
+    "listArticles": {
+      "description": "List your articles",
+      "responseMode": "passthrough",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["draft", "published", "all"], "default": "all" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+        }
+      },
+      "userContentSchema": {
+        "type": "object",
+        "properties": {
+          "contentType": { "type": "string", "enum": ["article-list"] },
+          "content": { "type": "string" },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "count": { "type": "integer" }
+            }
+          }
+        },
+        "required": ["contentType", "content"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["empty", "error"] }
+        }
+      },
+      "responseTemplates": {
+        "empty": { "text": "No articles yet. Create one with the create action." },
+        "error": { "text": "Error listing articles." }
+      }
+    }
+  },
+
+  "capabilities": {
+    "tools": [],
+    "storage": { "enabled": true },
+    "session": {
+      "enabled": true,
+      "maxDurationMs": 3600000,
+      "maxHistoryEntries": 20
+    }
+  },
+
+  "config": {
+    "required": [],
+    "optional": [
+      { "key": "ANTHROPIC_API_KEY", "description": "Anthropic API key for Claude (priority 1)" },
+      { "key": "OPENAI_API_KEY", "description": "OpenAI API key for GPT (priority 2)" }
+    ]
+  },
+
+  "limits": {
+    "maxExecutionTimeMs": 60000
+  },
+
+  "entry": {
+    "module": "./dist/graph.js",
+    "export": "default"
+  }
+}
