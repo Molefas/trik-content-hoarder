@@ -3,7 +3,7 @@
   "id": "content-hoarder",
   "name": "Content Hoarder",
   "description": "Hoard content from URLs and feeds, maintain a voice profile from your writing samples, and generate articles in your style.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Molefas",
   "repository": "https://github.com/Molefas/trik-content-hoarder",
   "license": "MIT",
