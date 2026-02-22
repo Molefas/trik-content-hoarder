@@ -3,7 +3,7 @@
   "id": "content-hoarder",
   "name": "Content Hoarder",
   "description": "Hoard content from URLs and feeds, maintain a voice profile from your writing samples, and generate articles in your style.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": "Molefas",
   "repository": "https://github.com/Molefas/trik-content-hoarder",
   "license": "MIT",
@@ -35,34 +35,37 @@
     },
 
     "addInspiration": {
-      "description": "Add a URL to hoard content from. Automatically detects RSS/Atom feeds vs single articles.",
+      "description": "Add a URL to hoard content from. Uses AI to detect RSS/Atom feeds, blog homepages, or single articles.",
       "responseMode": "template",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "url": { "type": "string", "format": "uri", "description": "URL to article or RSS/Atom feed" }
+          "url": { "type": "string", "format": "uri", "description": "URL to article, blog, or RSS/Atom feed" }
         },
         "required": ["url"]
       },
       "agentDataSchema": {
         "type": "object",
         "properties": {
-          "template": { "type": "string", "enum": ["feed_added", "content_added", "fetch_error", "extraction_error"] },
+          "template": { "type": "string", "enum": ["feed_added", "blog_added", "content_added", "fetch_error", "extraction_error", "no_articles_found"] },
           "type": { "type": "string", "enum": ["feed", "single"] },
-          "count": { "type": "integer" }
+          "count": { "type": "integer" },
+          "totalLinks": { "type": "integer" }
         },
         "required": ["template"]
       },
       "responseTemplates": {
-        "feed_added": { "text": "Added feed with {{count}} articles." },
+        "feed_added": { "text": "Added RSS feed with {{count}} articles." },
+        "blog_added": { "text": "Added blog with {{count}} articles (found {{totalLinks}} links)." },
         "content_added": { "text": "Content added successfully." },
         "fetch_error": { "text": "Could not fetch the URL. Please check if it's accessible." },
-        "extraction_error": { "text": "Could not extract content from the page." }
+        "extraction_error": { "text": "Could not extract content from the page." },
+        "no_articles_found": { "text": "Detected as blog but could not find any article links." }
       }
     },
 
     "syncFeeds": {
-      "description": "Re-fetch all feed inspirations to check for new content",
+      "description": "Re-fetch all feeds and blogs to check for new content",
       "responseMode": "template",
       "inputSchema": {
         "type": "object",
@@ -140,7 +143,11 @@
       "agentDataSchema": {
         "type": "object",
         "properties": {
-          "template": { "type": "string", "enum": ["empty", "error"] }
+          "template": { "type": "string", "enum": ["empty", "error"] },
+          "contentIds": { "type": "array", "items": { "type": "string" }, "description": "IDs of content pieces for follow-up actions" },
+          "inspirationIds": { "type": "array", "items": { "type": "string" }, "description": "Unique inspiration IDs for deletion" },
+          "count": { "type": "integer" },
+          "total": { "type": "integer" }
         }
       },
       "responseTemplates": {
@@ -285,6 +292,61 @@
       "responseTemplates": {
         "empty": { "text": "No articles yet. Create one with the create action." },
         "error": { "text": "Error listing articles." }
+      }
+    },
+
+    "deleteInspiration": {
+      "description": "Delete an inspiration and optionally its associated content",
+      "responseMode": "template",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inspirationId": { "type": "string", "description": "ID of the inspiration to delete" },
+          "url": { "type": "string", "format": "uri", "description": "URL of the inspiration to delete (alternative to ID)" },
+          "deleteContent": { "type": "boolean", "default": true, "description": "Whether to also delete associated content" }
+        }
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["deleted", "not_found"] },
+          "title": { "type": "string" },
+          "contentDeleted": { "type": "integer" }
+        },
+        "required": ["template"]
+      },
+      "responseTemplates": {
+        "deleted": { "text": "Deleted inspiration \"{{title}}\" and {{contentDeleted}} associated content pieces." },
+        "not_found": { "text": "Inspiration not found. Check the ID or URL and try again." }
+      }
+    },
+
+    "followUp": {
+      "description": "Handle follow-up requests that reference previous passthrough content. Use when user responds to displayed content that the agent cannot see.",
+      "responseMode": "template",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "userMessage": {
+            "type": "string",
+            "description": "The user's follow-up message referencing previous content"
+          }
+        },
+        "required": ["userMessage"]
+      },
+      "agentDataSchema": {
+        "type": "object",
+        "properties": {
+          "template": { "type": "string", "enum": ["success", "no_context", "error"] },
+          "routedTo": { "type": "string", "description": "Which action was executed" },
+          "message": { "type": "string" }
+        },
+        "required": ["template"]
+      },
+      "responseTemplates": {
+        "success": { "text": "{{message}}" },
+        "no_context": { "text": "No recent context to follow up on. Please be more specific or use a direct action." },
+        "error": { "text": "Could not process the follow-up request." }
       }
     }
   },
