@@ -1,0 +1,32 @@
+{
+  "name": "@molefas/trik-content-hoarder",
+  "version": "0.1.0",
+  "description": "Hoard content, build voice profile, generate articles",
+  "type": "module",
+  "main": "dist/graph.js",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublish": "npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@extractus/article-extractor": "^8.0.0",
+    "rss-parser": "^3.13.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@trikhub/gateway": "^0.7.0",
+    "@trikhub/manifest": "^0.7.0",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
