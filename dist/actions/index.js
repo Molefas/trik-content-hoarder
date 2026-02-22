@@ -8,3 +8,5 @@ export { create } from './create.js';
 export { revise } from './revise.js';
 export { publish } from './publish.js';
 export { listArticles } from './listArticles.js';
+export { deleteInspiration } from './deleteInspiration.js';
+export { followUp } from './followUp.js';
