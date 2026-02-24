@@ -8,5 +8,3 @@ export { create, type CreateResult } from './create.js';
 export { revise, type ReviseResult } from './revise.js';
 export { publish } from './publish.js';
 export { listArticles } from './listArticles.js';
-export { deleteInspiration } from './deleteInspiration.js';
-export { followUp, type FollowUpInput, type FollowUpResult } from './followUp.js';
