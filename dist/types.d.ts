@@ -75,13 +75,6 @@ export interface ListArticlesInput {
     status?: 'draft' | 'published' | 'all';
     limit?: number;
 }
-export interface TrikContext {
-    storage: {
-        get: (key: string) => Promise<string | null>;
-        set: (key: string, value: string) => Promise<void>;
-    };
-    config: Record<string, string>;
-}
 export interface TemplateResponse {
     responseMode: 'template';
     agentData: Record<string, unknown>;

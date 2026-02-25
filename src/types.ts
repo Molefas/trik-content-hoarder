@@ -94,15 +94,6 @@ export interface ListArticlesInput {
   limit?: number;
 }
 
-// Trik Context (passed to actions)
-export interface TrikContext {
-  storage: {
-    get: (key: string) => Promise<string | null>;
-    set: (key: string, value: string) => Promise<void>;
-  };
-  config: Record<string, string>;
-}
-
 // Response Types
 export interface TemplateResponse {
   responseMode: 'template';

@@ -1,11 +1,24 @@
 // src/services/llm.ts
 import Anthropic from '@anthropic-ai/sdk';
-export function detectProvider(config) {
-    if (config.ANTHROPIC_API_KEY) {
-        return { provider: 'anthropic', apiKey: config.ANTHROPIC_API_KEY };
+// Helper to get config value - supports both ConfigContext and plain Record
+function getConfigValue(config, key) {
+    if (!config)
+        return undefined;
+    // Check if it's a ConfigContext with get() method
+    if (typeof config.get === 'function') {
+        return config.get(key);
     }
-    if (config.OPENAI_API_KEY) {
-        return { provider: 'openai', apiKey: config.OPENAI_API_KEY };
+    // Otherwise treat as plain object
+    return config[key];
+}
+export function detectProvider(config) {
+    const anthropicKey = getConfigValue(config, 'ANTHROPIC_API_KEY');
+    if (anthropicKey) {
+        return { provider: 'anthropic', apiKey: anthropicKey };
+    }
+    const openaiKey = getConfigValue(config, 'OPENAI_API_KEY');
+    if (openaiKey) {
+        return { provider: 'openai', apiKey: openaiKey };
     }
     return null;
 }
